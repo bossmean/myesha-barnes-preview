@@ -63,6 +63,20 @@
     window.MBHero = paint; paint();
   }
 
+  /* ---------- careers page: weeks to finish a 100 hour course ---------- */
+  var jh = $("#j-hours");
+  if (jh) {
+    var wk = $("#weeks");
+    for (var n = 1; n <= 25; n++) wk.insertAdjacentHTML("beforeend", '<div style="--i:' + n + '"><span>Week</span> ' + n + "</div>");
+    var plan = function () {
+      var h = +jh.value, w = Math.ceil(100 / h);
+      $("#j-hours-o").textContent = h + " hours"; jh.setAttribute("aria-valuetext", h + " hours a week, " + w + " weeks");
+      jh.style.setProperty("--p", (h - jh.min) / (jh.max - jh.min) * 100 + "%"); $("#j-weeks").textContent = w;
+      $$("div", wk).forEach(function (c, i) { c.className = i + 1 < w ? "on" : i + 1 === w ? "on last" : ""; });
+    };
+    jh.addEventListener("input", plan); plan();
+  }
+
   /* ---------- example drawings on the home page ---------- */
   var EX = {
     income: { income: 7800, housing: 2650, transport: 850, debt: 600, essentials: 1500, childcare: 450, other: 200, savings: 12000, cover: "unsure" },
@@ -157,6 +171,7 @@
       var p = { source: f.dataset.src, name: f.elements.name.value.trim(), email: f.elements.email.value.trim(), phone: f.elements.phone.value.trim(),
         location: f.elements.location.value.trim(), consent: true, consentText: $(".consent span", f).textContent, consentAt: new Date().toISOString() };
       if (f.elements.message) p.message = f.elements.message.value.trim();
+      if (f.elements.licence) p.licence = f.elements.licence.value;
       if (result) p.result = result.payload;
       if (!cfg.formEndpoint) { st.textContent = "This is a preview, so nothing was sent. To reach Myesha now, call " + cfg.phone + " or email " + cfg.email + "."; return; }
       btn.disabled = true; st.className = "status"; st.textContent = "Sending...";
