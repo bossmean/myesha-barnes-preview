@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FFC629'/%3E%3Cpath d='M7 5h8v10H7zM17 5h8v10h-8zM7 17h8v10H7z' fill='%23fff8e0'/%3E%3Cpath d='M17 17h8v10h-8z' fill='%23003A63'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/youngserif.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.remove("js")},2500);var m={"income":"income/","family":"family/","ci":"critical-illness/","critical-illness":"critical-illness/","coverage":"coverage/","products":"coverage/","contact":"contact/","legal":"disclosures/","disclosures":"disclosures/","check":"#checks","gap-check":"#checks"}[location.hash.slice(1)];if(m)location.replace(m);</script>
-<link rel="stylesheet" href="assets/css/site.css?v=1faa48de">
+<link rel="stylesheet" href="assets/css/site.css?v=2b8c37c1">
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -15,7 +15,7 @@
 <main id="main">
 <section class="hero"><div class="hero-copy">
 <h1 data-split>If your pay stopped, how long would the lights stay on?</h1>
-<p class="sub">Each window is one month of bills your savings could cover. Move the sliders to try your own.</p>
+<p class="sub">Each window in the house is one month. The lit ones are months your savings could cover. Move the sliders to try your own.</p>
 <div id="heroCalc">
 <div class="slide"><label for="h-bills">Bills each month</label><output id="h-bills-o" for="h-bills"></output><input type="range" id="h-bills" min="1000" max="15000" step="50" value="6250"></div>
 <div class="slide"><label for="h-savings">Savings you could reach</label><output id="h-savings-o" for="h-savings"></output><input type="range" id="h-savings" min="0" max="75000" step="500" value="12000"></div>
@@ -23,7 +23,7 @@
 <div class="hero-end"><p class="lasts"><strong id="h-months">1.9</strong> <span><b id="h-unit">months</b> <span id="h-src">of lights on, in this example</span></span></p>
 <a class="btn" href="income/">Work out my real number</a></div>
 </div>
-<div class="hero-stage"><div class="windows" id="heroWin" aria-hidden="true"></div>
+<div class="hero-stage"><div class="house" aria-hidden="true"><div class="roof"></div><div class="wall"><div class="windows" id="heroWin"></div><div class="ground"><div class="door"></div><p id="h-sign"></p></div></div></div>
 <img class="hero-me" src="assets/img/myesha.webp" alt="Myesha Barnes, supplemental insurance representative with Combined Insurance" width="651" height="812" fetchpriority="high"></div>
 </section>
 <section class="say"><p>Most people have a rough idea of what would happen if they could not work. Very few have a number. It takes about two minutes to get one.</p></section>
@@ -48,7 +48,7 @@
 </footer>
 <script>window.MB={"phone": "416-712-8048", "email": "myesha.barnes@ca.combined.com", "formEndpoint": ""}</script>
 <script src="assets/js/calc.js?v=29af15fe"></script>
-<script src="assets/js/app.js?v=ed10edd2"></script>
+<script src="assets/js/app.js?v=b8fc01d3"></script>
 <script src="assets/js/vendor/gsap.min.js?v=47da594c"></script>
 <script src="assets/js/vendor/ScrollTrigger.min.js?v=ba1fa78e"></script>
 <script src="assets/js/vendor/lenis.min.js?v=79e3a064"></script>

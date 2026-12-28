@@ -7,7 +7,7 @@
   function windows(el, run) {
     if (!el.children.length) for (var i = 0; i < 12; i++) {
       var w = d.createElement("div"); w.className = "win"; w.style.setProperty("--i", i);
-      w.innerHTML = "<i></i><b>" + (i + 1) + "</b>"; el.appendChild(w);
+      w.innerHTML = '<div class="pane"><i></i></div><s></s><b><span>Month </span>' + (i + 1) + "</b>"; el.appendChild(w);
     }
     $$(".win", el).forEach(function (w, i) {
       var f = C.clamp(run - i, 0, 1); w.style.setProperty("--f", f); w.classList.toggle("lit", f > 0.35);
@@ -53,6 +53,8 @@
       $("#h-months").textContent = run > 12 ? "12+" : run.toFixed(1);
       $("#h-unit").textContent = run.toFixed(1) === "1.0" ? "month" : "months";
       windows($("#heroWin"), run);
+      $("#h-sign").textContent = run <= 0 ? "No savings, no lights" : run >= 12 ? "Lights on for a full year"
+        : Number.isInteger(run) ? "Lights out after month " + run : "Lights out in month " + (Math.floor(run) + 1);
     };
     hero.addEventListener("input", function (e) {
       if (!touched) { touched = true; $("#h-src").textContent = "of lights on, using your figures"; }
