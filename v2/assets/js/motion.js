@@ -50,6 +50,10 @@
     });
   });
 
+  var g = $("#grid");
+  if (g) gsap.from($$("button", g), { scale: 0.6, autoAlpha: 0, duration: 0.45, ease: "back.out(1.6)", stagger: { each: 0.03, grid: [7, 3], from: "start" }, clearProps: "all", scrollTrigger: { trigger: g, start: "top 78%", once: true } });
+  $$(".need dt").forEach(function (n) { gsap.from(n, { yPercent: 60, autoAlpha: 0, duration: 0.8, ease: "power4.out", scrollTrigger: { trigger: n, start: "top 88%", once: true } }); });
+
   var line = $(".steps");
   if (line) gsap.fromTo(line, { "--p": 0 }, { "--p": 1, ease: "none", scrollTrigger: { trigger: line, start: "top 75%", end: "bottom 55%", scrub: true } });
   var mark = $(".foot-mark");

@@ -63,68 +63,40 @@
     window.MBHero = paint; paint();
   }
 
-  /* ---------- careers page: fit check. Six questions, no pass or fail. ---------- */
-  var fit = $("#fit"), fitResult = null;
-  if (fit) {
-    /* [question, short name, answers from most to least natural, if it comes naturally, if it would take work] */
-    var Q = [
-      ["A stranger sits next to you on a flight. What do you do?", "Starting conversations", ["Say hello and see where it goes", "Chat if they start it", "Headphones on"],
-        "Meeting new people is a big part of the week, and you do not mind going first.", "You would be the one starting most conversations, often with people you have just met."],
-      ["A friend is worried about money. What do you do first?", "Listening first", ["Ask questions until I understand", "Share what worked for me", "Tell them what to do"],
-        "You ask before you advise. You cannot find a gap in someone’s coverage without that.", "Clients need to be heard before they hear about a product. That takes practice."],
-      ["Someone tells you no. What happens next?", "Bouncing back", ["I move on to the next person", "It stings, but I am fine by tomorrow", "I think about it all week"],
-        "You can hear no without carrying it into the next conversation.", "You would hear no often, sometimes several times in a day. It gets to some people."],
-      ["Nobody has planned your Monday. How does it go?", "Running your own week", ["I make a plan and stick to it", "The important things get done", "I do better when someone sets the plan"],
-        "You can organize your own time, and this work asks you to.", "You would set your own schedule. If you like structure, ask me how I plan my week."],
-      ["Someone wants to buy something they do not need. What do you do?", "Being straight with people", ["Tell them they do not need it", "Point out a cheaper option", "Sell it. It is their choice"],
-        "You would lose a sale before you misled someone. That is how you earn trust.", "Sometimes the right answer is that a client is already covered, and you would have to say so."],
-      ["Your income changes from month to month. How does that feel?", "Living on commission", ["I can plan around that", "Fine, if I had savings behind me", "I need a steady paycheque"],
-        "You are comfortable planning around income that moves.", "Pay is commission, so it goes up and down. Check how long your savings would last before you decide."]
-    ], ans = [], at = 0;
-    var show = function (focus) {
-      if (at >= Q.length) return done(focus);
-      var q = Q[at];
-      fit.innerHTML = '<div class="card"><div class="dots" role="img" aria-label="Question ' + (at + 1) + " of " + Q.length + '">' + Q.map(function (_, i) { return '<i class="' + (i <= at ? "on" : "") + '"></i>'; }).join("") +
-        '</div><h2 tabindex="-1">' + q[0] + '</h2><div class="opts">' + q[2].map(function (o, i) { return '<button type="button" data-a="' + i + '"' + (ans[at] === i ? ' class="was"' : "") + ">" + o + "</button>"; }).join("") +
-        "</div>" + (at ? '<button type="button" class="back">Back</button>' : "") + "</div>";
-      if (focus) $("h2", fit).focus({ preventScroll: true });
+  /* ---------- careers page: build a week ---------- */
+  var grid = $("#grid"), week = null;
+  if (grid) {
+    var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], PARTS = ["Morning", "Afternoon", "Evening"];
+    /* name, words for the sentence, label in the calendar, blocks as day * 3 + part */
+    var W = [["Fridays off", "Fridays off", "Day off", [12, 13, 14]], ["Weekends free", "free weekends", "Weekend", [15, 16, 17, 18, 19, 20]],
+      ["Mornings with my kids", "mornings with your kids", "Kids", [0, 3, 6, 9, 12]], ["Evenings at home", "evenings at home", "Home", [2, 5, 8, 11, 14]],
+      ["Time to train", "time to train", "Training", [0, 6, 12]], ["Going back to school", "time for school", "Class", [4, 10]],
+      ["Keep my job for now", "your current job", "Job", [0, 1, 3, 4, 6, 7, 9, 10, 12, 13]]];
+    var on = [0, 1], own = {}, used = false;
+    $("#chips").innerHTML = W.map(function (w, i) { return '<button type="button" data-w="' + i + '">' + w[0] + "</button>"; }).join("");
+    grid.innerHTML = DAYS.map(function (d, i) { return '<div class="day"><h3>' + d.slice(0, 3) + '<span class="sr">' + d.slice(3) + "</span></h3>" + PARTS.map(function (_, j) { return '<button type="button" data-b="' + (i * 3 + j) + '"></button>'; }).join("") + "</div>"; }).join("");
+    var list = function (a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
+    var plot = function () {
+      var free = 0;
+      $$("button", $("#chips")).forEach(function (b, i) { b.setAttribute("aria-pressed", on.indexOf(i) > -1); });
+      $$("button", grid).forEach(function (b, i) {
+        var hit = on.filter(function (n) { return W[n][3].indexOf(i) > -1; }), mine = i in own ? own[i] : hit.length > 0, l = mine ? (hit.length ? W[hit[hit.length - 1]][2] : "Yours") : "Clients";
+        if (!mine) free++;
+        b.className = mine ? "mine" : "work"; b.innerHTML = "<small>" + PARTS[i % 3] + "</small><b>" + l + "</b>"; b.setAttribute("aria-label", DAYS[i / 3 | 0] + " " + PARTS[i % 3].toLowerCase() + ": " + l);
+      });
+      var names = on.map(function (n) { return W[n][1]; }), s = list(names);
+      $("#week-say").textContent = free ? (s ? s.charAt(0).toUpperCase() + s.slice(1) + ", with " : "Your week, with ") + free + (free === 1 ? " time" : " times") + " to see clients."
+        : "That is a full week. Tap any time to open it up for a client.";
+      week = used ? { "What matters": s || "Built their own week", "Times open for clients each week": free } : null;
+      $("#fit-note").hidden = !used;
     };
-    var done = function (focus) {
-      var good = Q.filter(function (_, i) { return ans[i] === 0; }), low = Math.max.apply(null, ans), hard = Q.filter(function (_, i) { return low > 0 && ans[i] === low; });
-      if (low > 0 && ans[5] === low) hard = [Q[5]].concat(hard.filter(function (q) { return q !== Q[5]; }));
-      var li = function (q, n) { return "<li><b>" + q[1] + "</b>" + q[n] + "</li>"; };
-      fitResult = {}; Q.forEach(function (q, i) { fitResult[q[0]] = q[2][ans[i]]; });
-      var title = good.length > 3 ? "A lot of this would come naturally to you." : good.length ? "Some of this would come naturally to you." : low === 1 ? "You could grow into this." : "This work would stretch you.";
-      fit.innerHTML = '<div class="card res"><h2 tabindex="-1">' + title + "</h2>" + (good.length ? "<h3>What you would bring</h3><ul>" + good.slice(0, 2).map(function (q) { return li(q, 3); }).join("") + "</ul>" : "") +
-        "<h3>" + (hard.length ? "What would take work" : "One thing to ask me") + "</h3><ul>" + (hard.length ? hard.slice(0, good.length ? 1 : 2).map(function (q) { return li(q, 4); }).join("") : "<li>Ask what the hard days are like. Every job has them, and you should hear about them first.</li>") +
-        '</ul><a class="btn" href="#talk">Talk it over with Myesha</a><button type="button" class="back again">Start again</button><p class="fine">This is a conversation starter, not a test.</p></div>';
-      $("#fit-note").hidden = false;
-      if (focus) $("h2", fit).focus({ preventScroll: true });
-    };
-    fit.addEventListener("click", function (e) {
-      var o = e.target.closest("button"); if (!o) return;
-      if (o.dataset.a) { ans[at] = +o.dataset.a; at++; }
-      else if (o.classList.contains("again")) { at = 0; ans = []; fitResult = null; $("#fit-note").hidden = true; }
-      else at--;
-      show(true);
-      if (fit.getBoundingClientRect().top < 0) fit.scrollIntoView({ block: "start" });
+    $("#chips").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return; var i = +b.dataset.w, k = on.indexOf(i);
+      if (k > -1) on.splice(k, 1); else on.push(i); own = {}; used = true; plot();
     });
-    show(false);
-    $("[data-licensed]").addEventListener("click", function () { $("[name=licence][value^=Yes]").checked = true; });
-  }
-
-  /* ---------- careers page: weeks to finish a 100 hour course ---------- */
-  var jh = $("#j-hours");
-  if (jh) {
-    var wk = $("#weeks");
-    for (var n = 1; n <= 25; n++) wk.insertAdjacentHTML("beforeend", '<div style="--i:' + n + '"><span>Week</span> ' + n + "</div>");
-    var plan = function () {
-      var h = +jh.value, w = Math.ceil(100 / h);
-      $("#j-hours-o").textContent = h + " hours"; jh.setAttribute("aria-valuetext", h + " hours a week, " + w + " weeks");
-      jh.style.setProperty("--p", (h - jh.min) / (jh.max - jh.min) * 100 + "%"); $("#j-weeks").textContent = w;
-      $$("div", wk).forEach(function (c, i) { c.className = i + 1 < w ? "on" : i + 1 === w ? "on last" : ""; });
-    };
-    jh.addEventListener("input", plan); plan();
+    grid.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; own[b.dataset.b] = b.className === "work"; used = true; plot(); });
+    $$("[data-lic]").forEach(function (a) { a.addEventListener("click", function () { $$("[name=licence]").forEach(function (r) { r.checked = r.value === a.dataset.lic; }); }); });
+    plot();
   }
 
   /* ---------- example drawings on the home page ---------- */
@@ -222,7 +194,7 @@
         location: f.elements.location.value.trim(), consent: true, consentText: $(".consent span", f).textContent, consentAt: new Date().toISOString() };
       if (f.elements.message) p.message = f.elements.message.value.trim();
       if (f.elements.licence) p.licence = f.elements.licence.value;
-      if (fitResult) p.fitCheck = fitResult;
+      if (week) p.week = week;
       if (result) p.result = result.payload;
       if (!cfg.formEndpoint) { st.textContent = "This is a preview, so nothing was sent. To reach Myesha now, call " + cfg.phone + " or email " + cfg.email + "."; return; }
       btn.disabled = true; st.className = "status"; st.textContent = "Sending...";
