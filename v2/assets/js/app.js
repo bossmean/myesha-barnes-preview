@@ -63,6 +63,56 @@
     window.MBHero = paint; paint();
   }
 
+  /* ---------- careers page: fit check. Six questions, no pass or fail. ---------- */
+  var fit = $("#fit"), fitResult = null;
+  if (fit) {
+    /* [question, short name, answers from most to least natural, if it comes naturally, if it would take work] */
+    var Q = [
+      ["A stranger sits next to you on a flight. What do you do?", "Starting conversations", ["Say hello and see where it goes", "Chat if they start it", "Headphones on"],
+        "Meeting new people is a big part of the week, and you do not mind going first.", "You would be the one starting most conversations, often with people you have just met."],
+      ["A friend is worried about money. What do you do first?", "Listening first", ["Ask questions until I understand", "Share what worked for me", "Tell them what to do"],
+        "You ask before you advise. You cannot find a gap in someone’s coverage without that.", "Clients need to be heard before they hear about a product. That takes practice."],
+      ["Someone tells you no. What happens next?", "Bouncing back", ["I move on to the next person", "It stings, but I am fine by tomorrow", "I think about it all week"],
+        "You can hear no without carrying it into the next conversation.", "You would hear no often, sometimes several times in a day. It gets to some people."],
+      ["Nobody has planned your Monday. How does it go?", "Running your own week", ["I make a plan and stick to it", "The important things get done", "I do better when someone sets the plan"],
+        "You can organize your own time, and this work asks you to.", "You would set your own schedule. If you like structure, ask me how I plan my week."],
+      ["Someone wants to buy something they do not need. What do you do?", "Being straight with people", ["Tell them they do not need it", "Point out a cheaper option", "Sell it. It is their choice"],
+        "You would lose a sale before you misled someone. That is how you earn trust.", "Sometimes the right answer is that a client is already covered, and you would have to say so."],
+      ["Your income changes from month to month. How does that feel?", "Living on commission", ["I can plan around that", "Fine, if I had savings behind me", "I need a steady paycheque"],
+        "You are comfortable planning around income that moves.", "Pay is commission, so it goes up and down. Check how long your savings would last before you decide."]
+    ], ans = [], at = 0;
+    var show = function (focus) {
+      if (at >= Q.length) return done(focus);
+      var q = Q[at];
+      fit.innerHTML = '<div class="card"><div class="dots" role="img" aria-label="Question ' + (at + 1) + " of " + Q.length + '">' + Q.map(function (_, i) { return '<i class="' + (i <= at ? "on" : "") + '"></i>'; }).join("") +
+        '</div><h2 tabindex="-1">' + q[0] + '</h2><div class="opts">' + q[2].map(function (o, i) { return '<button type="button" data-a="' + i + '"' + (ans[at] === i ? ' class="was"' : "") + ">" + o + "</button>"; }).join("") +
+        "</div>" + (at ? '<button type="button" class="back">Back</button>' : "") + "</div>";
+      if (focus) $("h2", fit).focus({ preventScroll: true });
+    };
+    var done = function (focus) {
+      var good = Q.filter(function (_, i) { return ans[i] === 0; }), low = Math.max.apply(null, ans), hard = Q.filter(function (_, i) { return low > 0 && ans[i] === low; });
+      if (low > 0 && ans[5] === low) hard = [Q[5]].concat(hard.filter(function (q) { return q !== Q[5]; }));
+      var li = function (q, n) { return "<li><b>" + q[1] + "</b>" + q[n] + "</li>"; };
+      fitResult = {}; Q.forEach(function (q, i) { fitResult[q[0]] = q[2][ans[i]]; });
+      var title = good.length > 3 ? "A lot of this would come naturally to you." : good.length ? "Some of this would come naturally to you." : low === 1 ? "You could grow into this." : "This work would stretch you.";
+      fit.innerHTML = '<div class="card res"><h2 tabindex="-1">' + title + "</h2>" + (good.length ? "<h3>What you would bring</h3><ul>" + good.slice(0, 2).map(function (q) { return li(q, 3); }).join("") + "</ul>" : "") +
+        "<h3>" + (hard.length ? "What would take work" : "One thing to ask me") + "</h3><ul>" + (hard.length ? hard.slice(0, good.length ? 1 : 2).map(function (q) { return li(q, 4); }).join("") : "<li>Ask what the hard days are like. Every job has them, and you should hear about them first.</li>") +
+        '</ul><a class="btn" href="#talk">Talk it over with Myesha</a><button type="button" class="back again">Start again</button><p class="fine">This is a conversation starter, not a test.</p></div>';
+      $("#fit-note").hidden = false;
+      if (focus) $("h2", fit).focus({ preventScroll: true });
+    };
+    fit.addEventListener("click", function (e) {
+      var o = e.target.closest("button"); if (!o) return;
+      if (o.dataset.a) { ans[at] = +o.dataset.a; at++; }
+      else if (o.classList.contains("again")) { at = 0; ans = []; fitResult = null; $("#fit-note").hidden = true; }
+      else at--;
+      show(true);
+      if (fit.getBoundingClientRect().top < 0) fit.scrollIntoView({ block: "start" });
+    });
+    show(false);
+    $("[data-licensed]").addEventListener("click", function () { $("[name=licence][value^=Yes]").checked = true; });
+  }
+
   /* ---------- careers page: weeks to finish a 100 hour course ---------- */
   var jh = $("#j-hours");
   if (jh) {
@@ -172,6 +222,7 @@
         location: f.elements.location.value.trim(), consent: true, consentText: $(".consent span", f).textContent, consentAt: new Date().toISOString() };
       if (f.elements.message) p.message = f.elements.message.value.trim();
       if (f.elements.licence) p.licence = f.elements.licence.value;
+      if (fitResult) p.fitCheck = fitResult;
       if (result) p.result = result.payload;
       if (!cfg.formEndpoint) { st.textContent = "This is a preview, so nothing was sent. To reach Myesha now, call " + cfg.phone + " or email " + cfg.email + "."; return; }
       btn.disabled = true; st.className = "status"; st.textContent = "Sending...";
