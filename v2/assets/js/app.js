@@ -71,7 +71,7 @@
     var W = [["Fridays off", "Fridays off", "Day off", [12, 13, 14]], ["Weekends free", "free weekends", "Weekend", [15, 16, 17, 18, 19, 20]],
       ["Mornings with my kids", "mornings with your kids", "Kids", [0, 3, 6, 9, 12]], ["Evenings at home", "evenings at home", "Home", [2, 5, 8, 11, 14]],
       ["Time to train", "time to train", "Training", [0, 6, 12]], ["Going back to school", "time for school", "Class", [4, 10]],
-      ["Keep my job for now", "your current job", "Job", [0, 1, 3, 4, 6, 7, 9, 10, 12, 13]]];
+      ["Keep my job for now (transition from part time to full time)", "your current job", "Job", [0, 1, 3, 4, 6, 7, 9, 10, 12, 13]]];
     var on = [0, 1], own = {}, used = false;
     $("#chips").innerHTML = W.map(function (w, i) { return '<button type="button" data-w="' + i + '">' + w[0] + "</button>"; }).join("");
     grid.innerHTML = DAYS.map(function (d, i) { return '<div class="day"><h3>' + d.slice(0, 3) + '<span class="sr">' + d.slice(3) + "</span></h3>" + PARTS.map(function (_, j) { return '<button type="button" data-b="' + (i * 3 + j) + '"></button>'; }).join("") + "</div>"; }).join("");
