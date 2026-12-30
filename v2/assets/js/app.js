@@ -64,7 +64,7 @@
   }
 
   /* ---------- careers page: build a week ---------- */
-  var grid = $("#grid"), week = null;
+  var grid = $("#grid");
   if (grid) {
     var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], PARTS = ["Morning", "Afternoon", "Evening"];
     /* name, words for the sentence, label in the calendar, blocks as day * 3 + part */
@@ -87,15 +87,14 @@
       var names = on.map(function (n) { return W[n][1]; }), s = list(names);
       $("#week-say").textContent = free ? (s ? s.charAt(0).toUpperCase() + s.slice(1) + ", with " : "Your week, with ") + free + (free === 1 ? " time" : " times") + " to see clients."
         : "That is a full week. Tap any time to open it up for a client.";
-      week = used ? { "What matters": s || "Built their own week", "Times open for clients each week": free } : null;
-      $("#fit-note").hidden = !used;
+      /* the questions page picks this up, this tab only */
+      if (used) try { sessionStorage.setItem("mb-week", JSON.stringify({ week: s || "Built their own week", open: String(free) })); } catch (e) {}
     };
     $("#chips").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return; var i = +b.dataset.w, k = on.indexOf(i);
       if (k > -1) on.splice(k, 1); else on.push(i); own = {}; used = true; plot();
     });
     grid.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; own[b.dataset.b] = b.className === "work"; used = true; plot(); });
-    $$("[data-lic]").forEach(function (a) { a.addEventListener("click", function () { $$("[name=licence]").forEach(function (r) { r.checked = r.value === a.dataset.lic; }); }); });
     plot();
   }
 
@@ -193,8 +192,6 @@
       var p = { source: f.dataset.src, name: f.elements.name.value.trim(), email: f.elements.email.value.trim(), phone: f.elements.phone.value.trim(),
         location: f.elements.location.value.trim(), consent: true, consentText: $(".consent span", f).textContent, consentAt: new Date().toISOString() };
       if (f.elements.message) p.message = f.elements.message.value.trim();
-      if (f.elements.licence) p.licence = f.elements.licence.value;
-      if (week) p.week = week;
       if (result) p.result = result.payload;
       if (!cfg.formEndpoint) { st.textContent = "This is a preview, so nothing was sent. To reach Myesha now, call " + cfg.phone + " or email " + cfg.email + "."; return; }
       btn.disabled = true; st.className = "status"; st.textContent = "Sending...";

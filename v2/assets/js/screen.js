@@ -30,6 +30,11 @@
     var steps = function () { return all.filter(function (s) { return !(s.dataset.step === "start" && val("licence") === "Yes, I am licensed"); }); };
     var stop = $("#stop"), done = $("#done");
     f.classList.add("live");
+    /* carried over from the recruiting page: the week they built, and which button they pressed */
+    var week = null, lic = { yes: "Yes, I am licensed", no: "Not yet" }[new URLSearchParams(location.search).get("licence")];
+    try { week = JSON.parse(sessionStorage.getItem("mb-week")); } catch (e) {}
+    $("#week-note").hidden = !week;
+    if (lic) $$("[name=licence]", f).forEach(function (r) { r.checked = r.value === lic; });
     var show = function (move) {
       var s = steps(); at = Math.min(at, s.length - 1);
       all.forEach(function (x) { x.hidden = x !== s[at]; });
@@ -56,6 +61,7 @@
       if (sent) return;
       var a = {}, asked = steps().map(function (s) { return s.dataset.step; });
       all.forEach(function (s) { var k = s.dataset.step; if (k !== "contact" && asked.indexOf(k) > -1) a[k] = val(k); });
+      if (week) { a.week = week.week; a.open = week.open; }
       var r = sortLead(a), p = { source: "Recruit questions", name: val("name"), phone: val("phone"), email: val("email"), city: val("city"), best: val("best"), answers: a,
         sorted: r.label, reasons: r.reasons, consent: true, consentText: $(".consent span", f).textContent, consentAt: new Date().toISOString() };
       if (!cfg.formEndpoint) {
